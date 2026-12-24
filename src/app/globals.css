@@ -2,18 +2,62 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 호텔 테마. 상아색 벽, 버건디 카펫, 황동 난간. 버건디는 단추와 고른 것, 맨 아래에만 넓게 쓴다.
+   아래 색을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #ede3d5; /* 상아색 벽. 단면 그림의 바탕과 같은 색 */
+  --canvas-raised: #f8f3ea;
+  --canvas-overlay: #f8f3ea;
+  --surface-subtle: #e6dccb;
+  --fill: #e6dccb;
+  --fill-strong: #d9ccb6;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #2a1a18;
+  --ink-soft: #54403b;
+  --ink-muted: #6d5851;
+  --ink-subtle: #857069;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #d8cab4;
+  --line-strong: #b9a78d;
+
+  --destructive: #a8322a;
+  --destructive-strong: #8a241e;
+
+  --brand: #5b1622; /* 카펫 */
+  --brand-strong: #430e18;
+  --brand-ink: #5b1622;
+  --brand-surface: #e8d9cd;
+
+  --carpet: #4a111b;
+  --carpet-ink: #ede3d5;
+  --carpet-muted: #cdb1a4;
+  --brass: #a5824a; /* 가는 선과 고른 방의 테두리에만 */
+
+  --display-font: "Baskervville Variable", "Nanum Myeongjo", serif;
+  --text-scale: 1;
+  --radius: 0px;
+  --card-radius: 0px;
+  --pill-radius: 0px;
+}
+
+/* 첫 화면 사진은 화면이 가로로 넓은지 세로로 긴지로 고른다. */
+@custom-variant wide (@media (min-aspect-ratio: 1/1));
+
+@theme inline {
+  --font-serif: "Baskervville Variable", "Nanum Myeongjo", serif;
+  --color-carpet: var(--carpet);
+  --color-carpet-ink: var(--carpet-ink);
+  --color-carpet-muted: var(--carpet-muted);
+  --color-brass: var(--brass);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    font-variant-numeric: lining-nums;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +67,57 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+@layer utilities {
+  /* 화면 끝까지 넘기되 첫 장은 본문과 같은 선에서 시작한다. */
+  .bleed {
+    --edge: max(1.25rem, calc((100vw - 1360px) / 2 + 2.5rem));
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
+  }
+  /* 첫 화면 사진. 자리의 비율이 달라도 이름이 사진 속 빈 바닥 위에 그대로 놓이게, 사진 상자째로 채운다. */
+  .cover-box {
+    container-type: size;
+  }
+  .cover-box > * {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    container-type: inline-size;
+    aspect-ratio: var(--ratio);
+    width: max(100cqw, calc(100cqh * var(--ratio)));
+    translate: -50% -50%;
+  }
+  .stair-in {
+    animation: stair-in 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .name-in {
+    animation: name-in 1.4s 0.5s ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stair-in,
+    .name-in {
+      animation: none;
+    }
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 난간에 기대 내려다보듯 아주 조금 돌며 멈춘다. */
+@keyframes stair-in {
+  from {
+    transform: scale(1.12) rotate(-4deg);
+  }
+}
+@keyframes name-in {
+  from {
+    opacity: 0;
   }
 }

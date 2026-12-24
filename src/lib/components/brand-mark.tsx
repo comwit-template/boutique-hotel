@@ -1,51 +1,21 @@
-'use client'
-
-/** Comwit symbol: two silhouettes and a blue gradient, with no background. */
-
-import { useId } from 'react'
-
-type BrandMarkProps = {
-  size?: number
-  className?: string
+/** 위에서 내려다본 나선 계단. 관리자와 하단에 쓴다. */
+export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true" className={className}>
+      <ellipse cx="20" cy="20" rx="13" ry="19" />
+      <ellipse cx="20" cy="21" rx="8.4" ry="12.6" />
+      <ellipse cx="20" cy="22" rx="4.4" ry="7" />
+    </svg>
+  )
 }
 
-export function BrandMark({ size = 44, className }: BrandMarkProps) {
-  const inner = Math.round(size * 0.72)
-  const gid = useId()
-  const frontId = `${gid}-front`
-  const backId = `${gid}-back`
+/** 로고 글자. 앞에 붙은 The 는 작게 기울여 쓴다. */
+export function Wordmark({ name, className }: { name: string; className?: string }) {
+  const [, the, rest] = /^(The) (.+)$/i.exec(name) ?? [null, '', name]
   return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex items-center justify-center ${className ?? ''}`}
-      style={{
-        width: size,
-        height: size,
-      }}
-    >
-      <svg viewBox="0 0 24 24" width={inner} height={inner} fill="none">
-        <defs>
-          <linearGradient id={frontId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7EA3F5" />
-            <stop offset="100%" stopColor="#4A6DD8" />
-          </linearGradient>
-          <linearGradient id={backId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4C6CC4" />
-            <stop offset="100%" stopColor="#2E4A9C" />
-          </linearGradient>
-        </defs>
-
-        {/* Rear figure (left). */}
-        <circle cx="9" cy="7.5" r="2.8" fill={`url(#${backId})`} />
-        <path d="M4 20 C4 14.5 6 12.5 9 12.5 C12 12.5 14 14.5 14 20 Z" fill={`url(#${backId})`} />
-
-        {/* Front figure (right). */}
-        <circle cx="15" cy="7.5" r="2.8" fill={`url(#${frontId})`} />
-        <path
-          d="M10 20 C10 14.5 12 12.5 15 12.5 C18 12.5 20 14.5 20 20 Z"
-          fill={`url(#${frontId})`}
-        />
-      </svg>
+    <span className={className} style={{ fontFamily: 'var(--display-font)', whiteSpace: 'nowrap' }}>
+      {the ? <em className="mr-[.22em] text-[.72em]">{the} </em> : null}
+      {rest}
     </span>
   )
 }
