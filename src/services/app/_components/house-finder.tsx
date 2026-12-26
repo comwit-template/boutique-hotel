@@ -11,8 +11,6 @@ import { SectionView } from './section-view'
 import { sectionTitle, textLink } from './styles'
 import { useNights } from './use-nights'
 
-const COUNTS = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉']
-
 /** 건물 단면에서 방을 고른다. 날짜를 고르지 않았으면 오늘 밤을 보여 준다. */
 export function HouseFinder({ stay, rooms, search, heading: Heading = 'h2' }: { stay: Stay; rooms: Room[]; search: Search; heading?: 'h1' | 'h2' }) {
   const [chosen, setChosen] = useState<string | null>(null)
@@ -31,7 +29,6 @@ export function HouseFinder({ stay, rooms, search, heading: Heading = 'h2' }: { 
   const free = rooms.filter((room) => !problemOf(room))
   const venue = stay.dining.venues.find(({ name }) => name === chosen)
   const room = venue ? undefined : (rooms.find(({ id }) => id === chosen) ?? free[0] ?? rooms[0])
-  const count = free.length === rooms.length ? '모든 방이' : `${COUNTS[free.length] ?? free.length} 방이`
   const when = picked ? `${dayLabel(range!.start)}부터 ${daysBetween(range!.start, range!.end)}박` : '오늘 밤'
 
   /** 휴대폰에서는 누른 방의 이름과 사진이 단면 아래로 올라오게 한다. */
@@ -46,7 +43,7 @@ export function HouseFinder({ stay, rooms, search, heading: Heading = 'h2' }: { 
       <div className="lg:col-start-2 lg:row-start-1">
         <Heading className={sectionTitle}>{stay.section.title}</Heading>
         <p aria-live="polite" className="mt-4 min-h-6 text-body text-soft-foreground">
-          {failed ?? (nights ? (free.length ? `${when}, ${search.people}명이 묵을 수 있는 ${count} 켜져 있어요.` : `${when}에는 ${search.people}명이 묵을 방이 없어요. 날짜를 바꿔 보세요.`) : '')}
+          {failed ?? (nights ? (free.length ? `${when} · ${search.people}명 기준, 불이 켜진 객실 ${free.length}개를 예약할 수 있습니다.` : `${when} · ${search.people}명 기준, 예약 가능한 객실이 없습니다. 날짜나 인원을 변경해 주세요.`) : '')}
         </p>
       </div>
       <SectionView
@@ -76,7 +73,10 @@ function RoomCard({ room, problem, range, people, price, picked }: { room: Room;
       </Link>
       <div className="mt-5 flex items-baseline justify-between gap-4">
         <h3 className="font-serif text-[1.75rem] leading-tight">{room.name}</h3>
-        <p className="font-serif text-[1.25rem] tabular-nums">{problem || price === null ? `${won(room.fromPrice)}부터` : won(price)}</p>
+        <p className="text-right font-serif text-[1.25rem] tabular-nums">
+          <span className="block text-label text-muted-foreground">{problem || price === null || !range ? '1박 요금' : `${people}명 · ${daysBetween(range.start, range.end)}박 총액`}</span>
+          {problem || price === null ? `${won(room.fromPrice)}부터` : won(price)}
+        </p>
       </div>
       <p className="mt-1.5 text-body text-soft-foreground">{room.tagline}</p>
       <dl className="mt-5 grid grid-cols-[2.75rem_1fr] gap-y-1.5 text-[0.8125rem] sm:grid-cols-[2.75rem_1fr_2.75rem_1fr]">
@@ -89,9 +89,9 @@ function RoomCard({ room, problem, range, people, price, picked }: { room: Room;
       </dl>
       <div className="mt-6 flex items-center gap-6">
         <Button asChild className="h-13 flex-1 sm:max-w-56">
-          <Link href={problem || !range ? `/rooms/${room.slug}#dates` : `/reserve?${dates}&room=${room.slug}&step=people`}>{problem ? '다른 날짜 보기' : picked ? '이 방 예약' : '오늘 밤 예약'}</Link>
+          <Link href={problem || !range ? `/rooms/${room.slug}#dates` : `/reserve?${dates}&room=${room.slug}&step=people`}>{problem ? '다른 날짜 보기' : picked ? '이 객실 예약' : '오늘 밤 예약'}</Link>
         </Button>
-        <Link href={`/rooms/${room.slug}`} className={textLink}>방 둘러보기</Link>
+        <Link href={`/rooms/${room.slug}`} className={textLink}>객실 상세</Link>
       </div>
       {problem ? <p className="mt-3 text-[0.8125rem] text-primary">{problem}</p> : null}
     </article>

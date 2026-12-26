@@ -21,10 +21,10 @@ export default function Home() {
   return (
     <>
       <Hero stay={info} rooms={rooms} search={search} onSearch={(change) => setSearch((now) => ({ ...now, ...change }))} onSubmit={() => router.push(searchHref(search))} />
-      <Intro stay={info} />
-      <section className={cn(container, 'pb-24 sm:pb-36')}>
+      <section className={cn(container, 'pt-12 sm:pt-20')}>
         <HouseFinder stay={info} rooms={rooms} search={search} />
       </section>
+      <Intro stay={info} />
       <Dining stay={info} />
       <Moments moments={info.moments} />
       <Lane stay={info} />

@@ -25,7 +25,7 @@ export function SearchBar(props: Props) {
   )
 }
 
-function WideBar({ rooms, value, onChange, onSubmit, label = '객실 찾기' }: Props) {
+function WideBar({ rooms, value, onChange, onSubmit, label = '예약 가능 객실 보기' }: Props) {
   const [open, setOpen] = useState(false)
   const { start, end, people } = value
   return (
@@ -33,8 +33,8 @@ function WideBar({ rooms, value, onChange, onSubmit, label = '객실 찾기' }: 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button type="button" variant="plain" size="none" className="grid flex-[2] grid-cols-2 divide-x divide-border text-left active:scale-100">
-            <Field name="입실" value={start ? dayLabel(start) : '날짜 고르기'} empty={!start} />
-            <Field name="퇴실" value={end ? dayLabel(end) : start ? '나가는 날 고르기' : '날짜 고르기'} empty={!end} />
+            <Field name="입실" value={start ? dayLabel(start) : '날짜 선택'} empty={!start} />
+            <Field name="퇴실" value={end ? dayLabel(end) : start ? '퇴실일 선택' : '날짜 선택'} empty={!end} />
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" collisionPadding={16} glassVariant="frosted" className="max-h-[calc(100dvh-9rem)] w-[min(94vw,50rem)] overflow-y-auto bg-popover p-7">
@@ -48,19 +48,19 @@ function WideBar({ rooms, value, onChange, onSubmit, label = '객실 찾기' }: 
           />
         </PopoverContent>
       </Popover>
-      <div className="flex flex-1 items-center justify-between gap-3 px-6 lg:px-8">
+      <div className="flex flex-1 items-center justify-between gap-2 px-3 lg:px-8">
         <span>
           <span className="block text-[0.75rem] text-muted-foreground">인원</span>
           <span className="mt-1 block font-serif text-[1.125rem] leading-none">{people}명</span>
         </span>
         <People rooms={rooms} people={people} onChange={(count) => onChange({ people: count })} />
       </div>
-      <Button type="button" className="h-full w-[clamp(9rem,17vw,16rem)] text-[0.9375rem]" onClick={onSubmit}>{label}</Button>
+      <Button type="button" className="h-full w-[clamp(9rem,17vw,16rem)] text-[0.9375rem]" onClick={() => (end ? onSubmit() : setOpen(true))}>{label}</Button>
     </div>
   )
 }
 
-function PhoneBar({ rooms, value, onChange, onSubmit, label = '객실 찾기' }: Props) {
+function PhoneBar({ rooms, value, onChange, onSubmit, label = '예약 가능 객실 보기' }: Props) {
   const [open, setOpen] = useState(false)
   const { start, end, people } = value
   const done = () => {
@@ -74,25 +74,25 @@ function PhoneBar({ rooms, value, onChange, onSubmit, label = '객실 찾기' }:
           <Button type="button" variant="plain" size="none" className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1.5 px-5 text-left active:scale-100">
             <span className="text-[0.75rem] leading-none text-muted-foreground">날짜와 인원</span>
             <span className="font-serif text-[1.0625rem] leading-none whitespace-nowrap">
-              {start && end ? `${shortDay(start)} – ${shortDay(end)}` : '언제 오세요?'}<span className="text-muted-foreground">, {people}명</span>
+              {start && end ? `${shortDay(start)} – ${shortDay(end)}` : '숙박일 선택'}<span className="text-muted-foreground">, {people}명</span>
             </span>
           </Button>
         </BottomSheetTrigger>
         <BottomSheetContent glassVariant="frosted" className="bg-popover">
           <BottomSheetHeader className="flex-row items-center justify-between">
-            <BottomSheetTitle className="font-serif text-[1.25rem] font-normal">{start && !end ? '언제 나가세요?' : '언제 오세요?'}</BottomSheetTitle>
-            <BottomSheetDescription className="sr-only">들어오는 날과 나가는 날을 차례로 눌러 주세요.</BottomSheetDescription>
+            <BottomSheetTitle className="font-serif text-[1.25rem] font-normal">{start && !end ? '퇴실일 선택' : end ? '숙박일과 인원' : '입실일 선택'}</BottomSheetTitle>
+            <BottomSheetDescription className="sr-only">입실일과 퇴실일을 선택해 주세요.</BottomSheetDescription>
             <span className="flex items-center gap-2 text-label">
               <People rooms={rooms} people={people} onChange={(count) => onChange({ people: count })} shown />
             </span>
           </BottomSheetHeader>
           <div className="min-h-0 flex-1 overflow-y-auto px-5"><Calendar rooms={rooms} value={value} onChange={onChange} /></div>
           <BottomSheetFooter>
-            <Button type="button" className="h-13 w-full" disabled={!end} onClick={done}>{start && end ? `${daysBetween(start, end)}박, 빈 방 보기` : '날짜를 골라 주세요'}</Button>
+            <Button type="button" className="h-13 w-full" disabled={!end} onClick={done}>{start && end ? `${daysBetween(start, end)}박 · 예약 가능 객실 보기` : '숙박일 선택'}</Button>
           </BottomSheetFooter>
         </BottomSheetContent>
       </BottomSheet>
-      <Button type="button" className="h-full w-32 text-[0.9375rem]" onClick={() => (end ? onSubmit() : setOpen(true))}>{label}</Button>
+      <Button type="button" className="h-full w-36 px-2 text-[0.875rem]" onClick={() => (end ? onSubmit() : setOpen(true))}>{label}</Button>
     </div>
   )
 }
@@ -120,5 +120,10 @@ function People({ rooms, people, onChange, shown }: { rooms: Room[]; people: num
 function Calendar({ rooms, value, onChange }: { rooms: Room[]; value: StayPick; onChange(pick: StayPick): void }) {
   const { today, nights, failed } = useNights(rooms)
   if (failed) return <p role="alert" className="text-body text-destructive">{failed}</p>
-  return today && nights ? <StayCalendar rooms={nights} today={today} value={value} onChange={onChange} /> : <CalendarBones />
+  return today && nights ? (
+    <>
+      <p className="mb-3 text-label text-soft-foreground">날짜별 1박 최저 요금 · 추가 인원 요금 별도</p>
+      <StayCalendar rooms={nights} today={today} value={value} onChange={onChange} />
+    </>
+  ) : <CalendarBones />
 }

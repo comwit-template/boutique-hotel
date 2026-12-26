@@ -18,7 +18,7 @@ export default function RoomDetail() {
   if (!stay.view.data || !slug) return null
   const { rooms, stay: info } = stay.view.data
   const room = rooms.find((item) => item.slug === slug)
-  if (!room) return <Missing title="찾는 객실이 없어요" href="/rooms" label="객실 보기" />
+  if (!room) return <Missing title="객실을 찾을 수 없습니다" href="/rooms" label="객실 보기" />
   return (
     <>
       <Gallery room={room} />

@@ -78,7 +78,7 @@ describe('견본 예약', () => {
     }
     const made = await sampleBooking.create(input)
     expect(made).toMatchObject({ roomName: room.name, status: 'requested', phone: '010-0000-0000' })
-    await expect(sampleBooking.create(input)).rejects.toThrow('이미 찬')
+    await expect(sampleBooking.create(input)).rejects.toThrow('예약할 수 없는 날짜')
     expect(await sampleBooking.find(made.code, '010-0000-0000')).toEqual(made)
     expect(await sampleBooking.cancel(made.code, made.phone)).toMatchObject({ status: 'cancelled' })
     await expect(sampleBooking.create(input)).resolves.toBeTruthy()

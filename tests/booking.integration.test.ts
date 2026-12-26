@@ -78,7 +78,7 @@ describe('같은 방을 두 번 예약할 수 없다', () => {
     const results = await Promise.allSettled(inputs.map((input) => booking.create(input)))
     expect(results.filter(({ status }) => status === 'fulfilled')).toHaveLength(1)
     for (const result of results)
-      if (result.status === 'rejected') expect(String(result.reason)).toMatch(/방금 다른 분|이미 찬/)
+      if (result.status === 'rejected') expect(String(result.reason)).toMatch(/예약이 마감됐습니다|예약할 수 없는 날짜/)
     expect(await context.db!.select().from(bookings)).toHaveLength(1)
     expect(await takenSlots()).toHaveLength(2)
   })
@@ -96,20 +96,20 @@ describe('같은 방을 두 번 예약할 수 없다', () => {
     expect(await context.db!.select().from(bookings)).toHaveLength(1)
     expect(await takenSlots()).toHaveLength(3)
   })
-  it('앞 손님이 나가는 날 바로 들어올 수 있고, 뒤 손님이 들어오는 날 나갈 수 있다', async () => {
+  it('앞 손님의 퇴실일에 입실하고 뒤 손님의 입실일에 퇴실할 수 있다', async () => {
     await book('small', 4, 6)
     await expect(book('small', 6, 8)).resolves.toMatchObject({ status: 'requested', nights: 2 })
     await expect(book('small', 2, 4)).resolves.toMatchObject({ status: 'requested' })
-    await expect(book('small', 5, 7)).rejects.toThrow('이미 찬')
+    await expect(book('small', 5, 7)).rejects.toThrow('예약할 수 없는 날짜')
   })
-  it('나가는 날과 들어오는 날이 같은 두 요청이 동시에 와도 둘 다 받는다', async () => {
+  it('퇴실일과 입실일이 같은 두 요청이 동시에 와도 둘 다 받는다', async () => {
     const inputs = [await request('small', 4, 6), await request('small', 6, 7)]
     await expect(Promise.all(inputs.map((input) => booking.create(input)))).resolves.toHaveLength(2)
   })
   it('더한 것의 값은 서버가 다시 세고, 늦은 퇴실은 나가는 시각을 남긴다', async () => {
     const plain = await request('middle', 3, 5)
-    await expect(booking.create({ ...plain, extras: ['late'] })).rejects.toThrow('가격이 바뀌었어요')
-    await expect(booking.create({ ...plain, extras: ['없는 것'] })).rejects.toThrow('더하기가 바뀌었어요')
+    await expect(booking.create({ ...plain, extras: ['late'] })).rejects.toThrow('요금이 변경됐습니다')
+    await expect(booking.create({ ...plain, extras: ['없는 것'] })).rejects.toThrow('추가 서비스가 변경됐습니다')
     const made = await booking.create({ ...plain, extras: ['late'], total: plain.total + 40000 })
     expect(made.lines.at(-1)).toEqual({ label: '늦은 퇴실', amount: 40000 })
     expect(made.answers.at(-1)).toEqual({ label: '나가는 시각', value: '오후 2시' })
@@ -145,7 +145,7 @@ describe('서버가 규칙을 지킨다', () => {
     expect(await context.db!.select().from(bookings)).toHaveLength(0)
   })
   it('손님이 보낸 값을 믿지 않고, 동의와 필수 질문을 확인한다', async () => {
-    await expect(book('small', 3, 4, { total: 1000 })).rejects.toThrow('가격이 바뀌었어요')
+    await expect(book('small', 3, 4, { total: 1000 })).rejects.toThrow('요금이 변경됐습니다')
     await expect(book('small', 3, 4, { agreed: false as true })).rejects.toThrow('동의')
     await expect(book('small', 3, 4, { answers: {} })).rejects.toThrow('답해 주세요')
     await expect(book('small', 3, 4, { phone: '1234' })).rejects.toThrow('전화번호')
@@ -250,7 +250,7 @@ describe('관리자', () => {
   it('막은 날은 예약되지 않고, 예약이 섞인 날은 하나도 막지 않는다', async () => {
     const { id } = rooms.middle
     await adminCalendar.block(id, [day(3), day(4)], '욕실 손질')
-    await expect(book('middle', 4, 6)).rejects.toThrow('이미 찬')
+    await expect(book('middle', 4, 6)).rejects.toThrow('예약할 수 없는 날짜')
     await adminCalendar.unblock(id, [day(4)])
     await book('middle', 4, 6)
     await expect(adminCalendar.block(id, [day(5), day(7)], '')).rejects.toThrow('이미 예약')

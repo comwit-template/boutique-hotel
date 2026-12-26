@@ -13,7 +13,7 @@ function Part({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export function RoomFacts({ room, rooms, stay }: { room: Room; rooms: Room[]; stay: Stay }) {
-  const facts = [['층', room.floor], ['창', room.view], ['크기', room.size], ['인원', room.basePeople === room.maxPeople ? `${room.maxPeople}명` : `기준 ${room.basePeople}명, 최대 ${room.maxPeople}명`]]
+  const facts = [['층', room.floor], ['창', room.view], ['크기', room.size], ['인원', room.basePeople === room.maxPeople ? `최대 ${room.maxPeople}명` : `기준 ${room.basePeople}명, 최대 ${room.maxPeople}명`]]
   return (
     <>
       <div className="mb-12 grid items-end gap-10 sm:grid-cols-[minmax(0,1fr)_15rem] sm:gap-12">
@@ -29,26 +29,26 @@ export function RoomFacts({ room, rooms, stay }: { room: Room; rooms: Room[]; st
         {/* 이 방에만 불을 켠 단면 */}
         <SectionView stay={stay} rooms={rooms} lit={(item) => item.id === room.id} picked={room.id} sizes="240px" className="max-w-60" />
       </div>
-      <Part title="잠자리">
+      <Part title="침대 구성">
         <ul className="space-y-1.5">
           {room.beds.map((bed) => (
             <li key={bed.name}><span className="text-foreground">{bed.name}</span>{bed.note ? <span className="ml-3 text-[0.8125rem] text-muted-foreground">{bed.note}</span> : null}</li>
           ))}
         </ul>
-        {room.extraPrice ? <p className="mt-3 text-[0.8125rem]">{room.basePeople}명이 넘으면 한 분마다 하룻밤 {won(room.extraPrice)}을 더해요.</p> : null}
+        {room.extraPrice ? <p className="mt-3 text-[0.8125rem]">기준 인원 {room.basePeople}명 초과 시 1인 1박당 {won(room.extraPrice)}이 추가됩니다.</p> : null}
       </Part>
       {room.facilities.length ? (
-        <Part title="방 안에">
+        <Part title="객실 시설">
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
             {room.facilities.map((name) => <li key={name}>{name}</li>)}
           </ul>
         </Part>
       ) : null}
-      <Part title="알아 두실 것">
+      <Part title="이용 안내">
         <ul className="space-y-2.5">
-          <li>입실은 {clockLabel(stay.hours.checkIn)}부터, 퇴실은 {clockLabel(stay.hours.checkOut)}까지예요.</li>
+          <li>입실 {clockLabel(stay.hours.checkIn)}부터 · 퇴실 {clockLabel(stay.hours.checkOut)}까지</li>
           {room.notes.map((note) => <li key={note}>{note}</li>)}
-          {stay.house.slice(1).map((guide) => <li key={guide.title}>{guide.text}</li>)}
+          {stay.house.map((guide) => <li key={guide.title}>{guide.text}</li>)}
         </ul>
       </Part>
     </>

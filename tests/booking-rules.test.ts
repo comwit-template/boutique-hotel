@@ -33,7 +33,7 @@ describe('한국 날짜', () => {
 })
 
 describe('차지하는 칸', () => {
-  it('밤 단위는 나가는 날을 세지 않는다', () => {
+  it('밤 단위는 퇴실일을 세지 않는다', () => {
     expect(slotsOf('night', '2026-12-30', '2027-01-02')).toEqual(['2026-12-30', '2026-12-31', '2027-01-01'])
     expect(slotsOf('night', '2026-12-30', '2026-12-30')).toEqual([])
   })
@@ -50,19 +50,19 @@ describe('묵을 수 있는지', () => {
   it('빈 밤만 이어서 고를 수 있다', () => {
     expect(check('oooo', 0, 3)).toBeNull()
     expect(check('ooxo', 0, 2)).toBeNull()
-    expect(check('ooxo', 0, 3)).toContain('이미 찬')
-    expect(check('o-oo', 0, 2)).toContain('이미 찬')
+    expect(check('ooxo', 0, 3)).toContain('예약할 수 없는 날짜')
+    expect(check('o-oo', 0, 2)).toContain('예약할 수 없는 날짜')
   })
   it('지난 날짜, 거꾸로 된 날짜, 받지 않는 날짜를 막는다', () => {
     expect(check('oooo', -1, 2)).toContain('지난')
-    expect(check('oooo', 1, 0)).toContain('나가는 날')
+    expect(check('oooo', 1, 0)).toContain('퇴실일')
     expect(check('oooo', 3, 2)).toContain('아직')
   })
   it('최소와 최대 숙박일, 최대 인원을 지킨다', () => {
-    expect(check('ooooo', 0, 1, { minNights: 2 })).toBe('2박부터 예약할 수 있어요.')
-    expect(check('ooooo', 0, 4)).toBe('3박까지 예약할 수 있어요.')
+    expect(check('ooooo', 0, 1, { minNights: 2 })).toBe('2박부터 예약할 수 있습니다.')
+    expect(check('ooooo', 0, 4)).toBe('3박까지 예약할 수 있습니다.')
     expect([peopleProblem(rule, 4), peopleProblem(rule, 5), peopleProblem(rule, 0), peopleProblem(rule, 1.5)]).toEqual([
-      null, '4명까지 묵을 수 있어요.', '인원을 골라 주세요.', '인원을 골라 주세요.',
+      null, '4명까지 투숙할 수 있습니다.', '인원을 골라 주세요.', '인원을 골라 주세요.',
     ])
   })
   it('최소 숙박을 채울 수 없는 날은 들어오는 날로 고를 수 없다', () => {

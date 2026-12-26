@@ -14,7 +14,7 @@ export function Dining({ stay }: { stay: Stay }) {
       <div className={container}>
         <div className="flex items-end justify-between gap-6">
           <h2 className={sectionTitle}>{title}</h2>
-          <Link href="/dining" className={cn(textLink, 'decoration-carpet-muted')}>자세히</Link>
+          <Link href="/dining" className={cn(textLink, 'decoration-carpet-muted')}>메뉴와 운영 시간</Link>
         </div>
         <ul className="mt-10 grid gap-14 sm:mt-14 lg:grid-cols-[1.9fr_1fr] lg:gap-10">
           {venues.map((venue, index) => (

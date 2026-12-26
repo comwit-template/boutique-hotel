@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Wordmark } from '@/lib/components/brand-mark'
-import { sampleSite } from '@/lib/site-mode'
 import type { Stay } from '@/lib/stay'
 import { cn } from '@/lib/utils'
 import { container } from '@/services/app/_components'
@@ -38,7 +37,6 @@ export function Footer({ stay }: { stay: Stay }) {
             <Link key={href} href={href} className="flex min-h-11 items-center underline-offset-4 hover:underline">{label}</Link>
           ))}
         </nav>
-        {sampleSite ? <p className="text-[0.8125rem] text-carpet-muted md:col-span-2">견본 사이트예요. 호텔과 연락처, 예약 현황은 가상이고 사진은 AI로 만들었어요.</p> : null}
       </div>
     </footer>
   )

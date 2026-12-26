@@ -58,7 +58,7 @@ export const sampleBooking: BookingAPI = {
     if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? '입력한 내용을 확인해 주세요.')
     const { roomId, start, end, people, answers, extras: wanted, total, agreed: _agreed, ...guest } = parsed.data
     const room = rooms.find(({ id }) => id === roomId)
-    if (!room) throw new Error('지금은 예약을 받지 않는 객실이에요.')
+    if (!room) throw new Error('현재 예약할 수 없는 객실입니다.')
     const { today, rooms: all } = calendar()
     const nights = all[roomId]
     const problem = rangeProblem(room, nights, { start, end }, today) ?? peopleProblem(room, people)
@@ -66,9 +66,9 @@ export const sampleBooking: BookingAPI = {
     const read = readAnswers(questions, answers)
     if ('error' in read) throw new Error(read.error)
     const extras = pickExtras(stay.extras, wanted)
-    if (!extras) throw new Error('고른 더하기가 바뀌었어요. 다시 골라 주세요.')
+    if (!extras) throw new Error('추가 서비스가 변경됐습니다. 다시 선택해 주세요.')
     const price = quote(room, nights, { start, end }, people, extras)
-    if (price.total !== total) throw new Error('그 사이 가격이 바뀌었어요. 날짜를 다시 확인해 주세요.')
+    if (price.total !== total) throw new Error('요금이 변경됐습니다. 숙박일과 총액을 다시 확인해 주세요.')
     const code = bookingCode()
     const booking: Booking = {
       ...guest,
@@ -92,7 +92,7 @@ export const sampleBooking: BookingAPI = {
   find: async (code, phone) => keptBookings().find((booking) => same(booking, code, phone)) ?? null,
   async cancel(code, phone) {
     const found = keptBookings().find((booking) => same(booking, code, phone))
-    if (!found) throw new Error('예약을 찾지 못했어요.')
+    if (!found) throw new Error('예약 내역을 찾을 수 없습니다.')
     const cancelled: Booking = { ...found, status: 'cancelled' }
     keepBookings(keptBookings().map((booking) => (booking.id === found.id ? cancelled : booking)))
     return cancelled

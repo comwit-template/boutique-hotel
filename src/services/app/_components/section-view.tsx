@@ -29,7 +29,7 @@ export function SectionView({ stay, rooms, lit, picked, onPick, sizes, className
   const small = image.thumb ? `${image.thumb} ${Math.round((640 * image.width) / Math.max(image.width, image.height))}w, ${image.url} ${image.width}w` : undefined
   const picture = { src: image.url, srcSet: small, sizes, width: image.width, height: image.height }
   const spots = [
-    ...rooms.map((room) => ({ id: room.id, box: room.box, label: roomNumber(room.name), on: lit(room), note: `${room.name}, ${room.floor}, ${lit(room) ? '비어 있어요' : '묵을 수 없어요'}` })),
+    ...rooms.map((room) => ({ id: room.id, box: room.box, label: roomNumber(room.name), on: lit(room), note: `${room.name}, ${room.floor}, ${lit(room) ? '예약 가능' : '예약 불가'}` })),
     ...(onPick ? stay.dining.venues.map((venue) => ({ id: venue.name, box: venue.box, label: '', on: true, note: `${venue.name}, ${venue.floor}` })) : []),
   ]
   return (

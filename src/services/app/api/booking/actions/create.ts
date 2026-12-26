@@ -20,7 +20,7 @@ const _create: BookingAPI['create'] = (request) =>
       resourceRepository.findById(roomId),
       questionRepository.findAll(),
     ])
-    if (!resource?.active || resource.unit !== 'night') throw new ActionError('지금은 예약을 받지 않는 객실이에요.')
+    if (!resource?.active || resource.unit !== 'night') throw new ActionError('현재 예약할 수 없는 객실입니다.')
 
     const { today, until } = bookableRange(stay)
     const nights = (await readNights([roomId], today, until)).get(roomId)!
@@ -30,9 +30,9 @@ const _create: BookingAPI['create'] = (request) =>
     const read = readAnswers(questions, answers)
     if ('error' in read) throw new ActionError(read.error)
     const extras = pickExtras(stay.extras, wanted)
-    if (!extras) throw new ActionError('고른 더하기가 바뀌었어요. 다시 골라 주세요.')
+    if (!extras) throw new ActionError('추가 서비스가 변경됐습니다. 다시 선택해 주세요.')
     const price = quote(room, nights, { start, end }, people, extras)
-    if (price.total !== total) throw new ActionError('그 사이 가격이 바뀌었어요. 날짜를 다시 확인해 주세요.')
+    if (price.total !== total) throw new ActionError('요금이 변경됐습니다. 숙박일과 총액을 다시 확인해 주세요.')
 
     const since = new Date(Date.now() - HOUR)
     const [samePhone, all] = await Promise.all([
@@ -40,7 +40,7 @@ const _create: BookingAPI['create'] = (request) =>
       bookingRepository.countSince(since),
     ])
     if (samePhone >= PER_PHONE || all >= PER_SITE)
-      throw new ActionError('지금은 신청을 더 받을 수 없어요. 전화로 문의해 주세요.')
+      throw new ActionError('지금은 예약 신청을 받을 수 없습니다. 전화로 문의해 주세요.')
 
     const id = await bookingRepository.create('night', {
       ...guest,
@@ -53,7 +53,7 @@ const _create: BookingAPI['create'] = (request) =>
       lines: JSON.stringify(price.lines),
       total,
     })
-    if (!id) throw new ActionError('방금 다른 분이 같은 날을 예약했어요. 날짜를 다시 골라 주세요.')
+    if (!id) throw new ActionError('선택한 날짜에 예약이 마감됐습니다. 다른 날짜를 선택해 주세요.')
     return presentBooking((await bookingRepository.findById(id))!)
   })
 

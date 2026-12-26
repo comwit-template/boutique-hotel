@@ -15,7 +15,7 @@ import { NextBar } from './next-bar'
 import { PeopleStep } from './people-step'
 import { RoomStep } from './room-step'
 import { Steps } from './steps'
-import { Summary } from './summary'
+import { PriceLines, Summary } from './summary'
 import { STEPS, useDraft } from './use-draft'
 
 /** 날짜 → 객실 → 인원과 더하기 → 예약자 → 확인. 고른 것은 주소에, 예약자 정보는 이 화면에만 둔다. */
@@ -41,7 +41,7 @@ export default function Reserve() {
       name: guest.name.trim() ? undefined : '이름을 적어 주세요.',
       phone: phone.success ? undefined : '전화번호를 확인해 주세요.',
       answers: 'error' in read ? read.error : undefined,
-      agreed: guest.agreed ? undefined : '동의해야 신청할 수 있어요.',
+      agreed: guest.agreed ? undefined : '동의 여부를 확인해 주세요.',
     }
     setErrors(found)
     const first = (['name', 'phone', 'answers', 'agreed'] as const).find((key) => found[key])
@@ -68,7 +68,7 @@ export default function Reserve() {
         <div className="min-w-0">
           {failed ? <p role="alert" className="text-body text-destructive">{failed}</p> : null}
           {step === 'date' ? <DateStep draft={draft} nights={nights} today={today} /> : null}
-          {step === 'room' && nights ? <RoomStep draft={draft} nights={nights} total={rooms.length} /> : null}
+          {step === 'room' && nights ? <RoomStep draft={draft} nights={nights} /> : null}
           {step === 'people' && room && people ? <PeopleStep room={room} people={people} onChange={(count) => go({ people: count })} offered={info.extras} extras={extras} onExtras={(ids) => go({ extras: ids })} /> : null}
           {step === 'guest' ? (
             <GuestStep
@@ -83,6 +83,9 @@ export default function Reserve() {
           ) : null}
           {step === 'confirm' && room && start && end && people ? (
             <ConfirmStep draft={{ start, end, room, people, extras }} guest={guest} questions={questions} stay={info} />
+          ) : null}
+          {step === 'confirm' && price ? (
+            <div className="lg:hidden"><PriceLines price={price} /></div>
           ) : null}
         </div>
         <Summary {...bar} />

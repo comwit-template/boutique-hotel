@@ -26,20 +26,20 @@ const nightOf = (nights: Night[], day: Day): Night | undefined => {
 
 /** 이 날짜로 묵을 수 없으면 이유를, 묵을 수 있으면 null 을 준다. 인원은 따로 본다. */
 export function rangeProblem(rule: StayRule, nights: Night[], { start, end }: StayRange, today: Day): string | null {
-  if (start < today) return '지난 날짜는 예약할 수 없어요.'
+  if (start < today) return '지난 날짜는 예약할 수 없습니다.'
   const count = daysBetween(start, end)
-  if (count < 1) return '나가는 날을 들어오는 날 뒤로 골라 주세요.'
+  if (count < 1) return '퇴실일은 입실일 다음 날부터 선택해 주세요.'
   const stay = daysFrom(start, end).map((day) => nightOf(nights, day))
-  if (stay.some((night) => !night)) return '아직 예약을 받지 않는 날짜예요.'
-  if (stay.some((night) => night!.state !== 'open')) return '고른 날짜에 이미 찬 밤이 있어요.'
-  if (count < rule.minNights) return `${rule.minNights}박부터 예약할 수 있어요.`
-  if (count > rule.maxNights) return `${rule.maxNights}박까지 예약할 수 있어요.`
+  if (stay.some((night) => !night)) return '아직 예약을 받지 않는 날짜입니다.'
+  if (stay.some((night) => night!.state !== 'open')) return '숙박 기간 중 예약할 수 없는 날짜가 있습니다.'
+  if (count < rule.minNights) return `${rule.minNights}박부터 예약할 수 있습니다.`
+  if (count > rule.maxNights) return `${rule.maxNights}박까지 예약할 수 있습니다.`
   return null
 }
 
 export function peopleProblem(rule: StayRule, people: number): string | null {
   if (!Number.isInteger(people) || people < 1) return '인원을 골라 주세요.'
-  return people > rule.maxPeople ? `${rule.maxPeople}명까지 묵을 수 있어요.` : null
+  return people > rule.maxPeople ? `${rule.maxPeople}명까지 투숙할 수 있습니다.` : null
 }
 
 function extraLine({ name, price, per }: Extra, nights: number, people: number): PriceLine {

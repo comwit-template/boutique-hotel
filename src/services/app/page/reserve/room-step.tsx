@@ -9,13 +9,13 @@ import { pageTitle, Photo, type RoomCalendar } from '@/services/app/_components'
 import type { Draft } from './use-draft'
 
 /** 고른 날짜에 비어 있는 방만 보여 준다. */
-export function RoomStep({ draft, nights, total }: { draft: Draft; nights: RoomCalendar[]; total: number }) {
+export function RoomStep({ draft, nights }: { draft: Draft; nights: RoomCalendar[] }) {
   const { start, end, free, room: picked, go } = draft
   if (!start || !end) return null
   return (
     <>
-      <h1 className={pageTitle}>{free.length === total ? '모든 방이 비어 있어요' : `${free.length}개 방이 비어 있어요`}</h1>
-      <p className="mt-2 mb-7 text-body text-soft-foreground">{dayLabel(start)}에 들어와 {dayLabel(end)}에 나가요.</p>
+      <h1 className={pageTitle}>예약 가능 객실 {free.length}개</h1>
+      <p className="mt-2 mb-7 text-body text-soft-foreground">{dayLabel(start)} 입실 · {dayLabel(end)} 퇴실</p>
       <ul className="space-y-4">
         {free.map((room) => {
           const on = picked?.id === room.id
@@ -39,7 +39,7 @@ export function RoomStep({ draft, nights, total }: { draft: Draft; nights: RoomC
                     </span>
                   </span>
                   <span className="mt-1 text-label font-normal text-soft-foreground">{room.tagline}</span>
-                  <span className="mt-1 text-label font-normal text-muted-foreground">{room.floor}, 최대 {room.maxPeople}명</span>
+                  <span className="mt-1 text-label font-normal text-muted-foreground">{room.floor} · 기준 {room.basePeople}명, 최대 {room.maxPeople}명</span>
                   <span className="mt-3 font-serif text-[1.125rem] tabular-nums">{won(price.total)}<span className="text-label font-normal text-muted-foreground"> / {price.nights}박</span></span>
                 </span>
               </Button>

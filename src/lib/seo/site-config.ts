@@ -2,7 +2,7 @@
 export const siteConfig = {
   name: "The Fernsby",
   title: "The Fernsby 더 펀즈비 | 계단 하나에 방 여섯 개",
-  description: "뒷골목 저택을 고친 작은 호텔. 건물 단면에서 불 켜진 방을 고르고 바로 예약을 신청하세요.",
+  description: "오래된 저택을 고친 여섯 객실의 호텔. 층별 배치도에서 숙박일과 인원에 맞는 객실과 요금을 비교할 수 있습니다.",
   /** 1200×630, public/og.png */
   ogImage: "/og.png",
   locale: "ko_KR",
